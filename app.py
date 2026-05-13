@@ -41,7 +41,7 @@ st.markdown("""
 
 def analyseer_foto(afbeelding: Image.Image) -> dict:
     """Stuur foto naar Gemini en krijg gestructureerde JSON terug."""
-    model = genai.GenerativeModel("gemini-1.5-flash")
+    model = genai.GenerativeModel("gemini-2.0-flash")
     antwoord = model.generate_content([SYSTEEM_PROMPT, afbeelding])
 
     tekst = antwoord.text.strip()
