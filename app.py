@@ -1,5 +1,6 @@
 import streamlit as st
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 from PIL import Image
 import requests
 import io
@@ -10,7 +11,7 @@ from prompts import SYSTEEM_PROMPT
 
 load_dotenv()
 
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 HF_TOKEN = os.getenv("HF_TOKEN")
 
 st.set_page_config(
@@ -161,10 +162,19 @@ st.markdown("""
 # --- Hulpfuncties ---
 
 def analyseer_foto(afbeelding: Image.Image) -> dict:
-    model = genai.GenerativeModel("gemini-1.5-flash-latest")
-    antwoord = model.generate_content([SYSTEEM_PROMPT, afbeelding])
+    buf = io.BytesIO()
+    afbeelding.save(buf, format="JPEG")
+    img_bytes = buf.getvalue()
 
-    tekst = antwoord.text.strip()
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents=[
+            SYSTEEM_PROMPT,
+            types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"),
+        ]
+    )
+
+    tekst = response.text.strip()
     if "```" in tekst:
         tekst = tekst.split("```")[1]
         if tekst.startswith("json"):
